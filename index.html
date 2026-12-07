@@ -189,4 +189,34 @@
       return div;
     }
 
-    async function handleSend() {
+        async function handleSend() {
+      const input = document.getElementById("input");
+      const text = input.value.trim();
+      if (!text && !selectedFile) return;
+
+      const currentImage = selectedImageData;
+      const currentMime = selectedMimeType;
+      const currentFileName = selectedFile ? selectedFile.name : null;
+
+      appendMessage("user", text, currentImage, currentMime);
+      input.value = "";
+      clearFile();
+
+      const loadingMsg = appendMessage("ai", "Thinking...");
+
+      try {
+        const reply = await askGemini(text, currentImage, currentMime);
+        loadingMsg.textContent = reply;
+      } catch (err) {
+        loadingMsg.textContent = "Error: " + err.message;
+      }
+    }
+
+    document.getElementById("sendBtn").onclick = handleSend;
+    document.getElementById("input").onkeydown = (e) => {
+      if (e.key === "Enter") handleSend();
+    };
+  </script>
+</body>
+</html>
+
