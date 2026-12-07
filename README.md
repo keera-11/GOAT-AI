@@ -1,4 +1,4 @@
-# 🐐 GOAT AI
+[# 🐐 GOAT AI
 
 A clean, fast, conversational AI assistant powered by Google Gemini—ready to use immediately with no API key setup required.
 
@@ -19,3 +19,4 @@ A clean, fast, conversational AI assistant powered by Google Gemini—ready to u
 - HTML, CSS, and Vanilla JavaScript
 - Google Gemini API (`gemini-3.5-flash-lite`) via Cloudflare Workers
 - GitHub Pages & Capacitor (GitHub Actions Android Build)
+](https://keera-11.github.io/GOAT-AI/)
