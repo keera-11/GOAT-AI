@@ -14,15 +14,12 @@
     .chat-list { flex: 1; display: flex; flex-direction: column; gap: 4px; margin-top: 8px; overflow-y: auto; }
     .chat-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #3a3a3c; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-item:hover, .chat-item.active { background: #e8e8ed; color: #000; font-weight: 500; }
-    .key-btn { background: #ebebef; color: #3a3a3c; border: none; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; cursor: pointer; text-align: left; }
-    .key-btn:hover { background: #e0e0e6; }
     .main { flex: 1; display: flex; flex-direction: column; background: #ffffff; position: relative; }
     .topbar { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f2; }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
     .sidebar-toggle { background: none; border: none; color: #6e6e73; font-size: 16px; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
     .sidebar-toggle:hover { background: #f2f2f7; color: #000; }
     .app-title { font-size: 14px; font-weight: 600; color: #1d1d1f; }
-    .status-badge { font-size: 12px; color: #8e8e93; }
     .welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
     .welcome-goat { font-size: 54px; line-height: 1; margin-bottom: 10px; }
     .welcome h1 { margin: 0; font-size: 22px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.3px; }
@@ -52,7 +49,6 @@
     <div class="chat-list" id="chatList">
       <div class="chat-item active">Current Chat</div>
     </div>
-    <button class="key-btn" id="keyBtn">⚙️ Gemini API Key</button>
   </div>
   <div class="main">
     <div class="topbar">
@@ -60,7 +56,6 @@
         <button class="sidebar-toggle" id="toggleBtn" title="Toggle Sidebar">◫</button>
         <span class="app-title">GOAT</span>
       </div>
-      <span class="status-badge" id="keyStatus"></span>
     </div>
     <div class="welcome" id="welcome">
       <div class="welcome-goat">🐐</div>
@@ -82,31 +77,16 @@
       </div>
     </div>
   </div>
-  <script>
+    <script>
+    const PROXY_URL = "https://workers.dev";
     let chatCount = 1;
     let selectedFile = null;
     let selectedImageData = null;
     let selectedMimeType = null;
     let conversationHistory = [];
 
-    function updateKeyStatus() {
-      const hasKey = !!localStorage.getItem("gemini_api_key");
-      document.getElementById("keyStatus").textContent = hasKey ? "🟢 Gemini Connected" : "⚪ Click ⚙️ Gemini API Key";
-    }
-    updateKeyStatus();
-
     document.getElementById("toggleBtn").onclick = () => {
       document.getElementById("sidebar").classList.toggle("collapsed");
-    };
-
-    document.getElementById("keyBtn").onclick = () => {
-      const current = localStorage.getItem("gemini_api_key") || "";
-      const key = prompt("Paste your Google AI Studio (Gemini) API Key:", current);
-      if (key !== null) {
-        if (key.trim()) localStorage.setItem("gemini_api_key", key.trim());
-        else localStorage.removeItem("gemini_api_key");
-        updateKeyStatus();
-      }
     };
 
     document.getElementById("plusBtn").onclick = () => {
@@ -153,10 +133,6 @@
     };
 
     async function askGemini(text, imageData, mimeType) {
-      const apiKey = localStorage.getItem("gemini_api_key");
-      if (!apiKey) {
-        return "Please click '⚙️ Gemini API Key' in the bottom-left sidebar and paste your Google AI Studio key first!";
-      }
       const parts = [];
       if (text) parts.push({ text });
       if (imageData && mimeType) {
@@ -165,9 +141,7 @@
       }
       conversationHistory.push({ role: "user", parts });
       try {
-        const host = ["generativelanguage", "googleapis.com"].join(".");
-        const endpoint = "https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey);
-        const response = await fetch(endpoint, {
+        const response = await fetch(PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -180,7 +154,7 @@
         const data = await response.json();
         if (!response.ok) {
           conversationHistory.pop();
-          return "Gemini Error: " + (data.error?.message || "Check your API key and try again.");
+          return "Error: " + (data.error?.message || "Something went wrong. Try again.");
         }
         const cand = data.candidates ? data.candidates.at(0) : null;
         const part = cand && cand.content && cand.content.parts ? cand.content.parts.at(0) : null;
@@ -189,7 +163,7 @@
         return reply;
       } catch (err) {
         conversationHistory.pop();
-        return "Network error connecting to Gemini. Please try again.";
+        return "Network error connecting to GOAT AI. Please try again.";
       }
     }
 
