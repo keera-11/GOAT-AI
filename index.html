@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GOAT AI</title>
+  <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+  <link rel="apple-touch-icon" href="./logo.jpeg" />
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #ffffff; color: #1d1d1f; display: flex; height: 100vh; overflow: hidden; }
@@ -21,7 +23,7 @@
     .sidebar-toggle:hover { background: #f2f2f7; color: #000; }
     .app-title { font-size: 14px; font-weight: 600; color: #1d1d1f; }
     .welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
-    .welcome-goat { font-size: 54px; line-height: 1; margin-bottom: 10px; }
+    .welcome-logo { width: 84px; height: 84px; border-radius: 20px; object-fit: cover; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
     .welcome h1 { margin: 0; font-size: 22px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.3px; }
     .welcome p { margin: 4px 0 0; font-size: 13px; color: #8e8e93; }
     .chat { flex: 1; padding: 20px 28px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
@@ -58,7 +60,7 @@
       </div>
     </div>
     <div class="welcome" id="welcome">
-      <div class="welcome-goat">🐐</div>
+      <img src="./logo.jpeg" alt="GOAT AI Logo" class="welcome-logo" />
       <h1>GOAT AI</h1>
       <p>What can I help you with today?</p>
     </div>
@@ -77,7 +79,7 @@
       </div>
     </div>
   </div>
-    <script>
+  <script>
     const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
     let chatCount = 1;
     let selectedFile = null;
@@ -140,83 +142,51 @@
         parts.push({ inline_data: { mime_type: mimeType, data: base64 } });
       }
       conversationHistory.push({ role: "user", parts });
-      try {
-        const response = await fetch(PROXY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: "You are a real, friendly human texting a friend. Keep your replies natural, warm, and conversational. Use everyday words, vary your sentence length, and never use robotic lists, markdown bolding, or AI disclaimers unless asked." }]
-            },
-            contents: conversationHistory
-          })
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          conversationHistory.pop();
-          return "Error: " + (data.error?.message || "Something went wrong. Try again.");
-        }
-        const cand = data.candidates ? data.candidates.at(0) : null;
-        const part = cand && cand.content && cand.content.parts ? cand.content.parts.at(0) : null;
-        const reply = (part && part.text) || "No response received.";
-        conversationHistory.push({ role: "model", parts: [{ text: reply }] });
-        return reply;
-      } catch (err) {
-        conversationHistory.pop();
-        return "Network error connecting to GOAT AI. Please try again.";
+
+      const response = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: conversationHistory })
+      });
+
+      if (!response.ok) {
+        throw new Error("Server error: " + response.status);
       }
+
+      const data = await response.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+      conversationHistory.push({ role: "model", parts: [{ text: reply }] });
+      return reply;
     }
 
-    async function sendMessage() {
-      const input = document.getElementById("input");
+    function appendMessage(role, text, imageData, fileName) {
       const chat = document.getElementById("chat");
-      const welcome = document.getElementById("welcome");
-      const text = input.value.trim();
-      if (!text && !selectedFile) return;
-
-      welcome.style.display = "none";
+      document.getElementById("welcome").style.display = "none";
       chat.style.display = "flex";
 
-      const userDiv = document.createElement("div");
-      userDiv.className = "msg user";
-      if (selectedImageData) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+
+      if (imageData) {
         const img = document.createElement("img");
-        img.src = selectedImageData;
-        userDiv.appendChild(img);
-      } else if (selectedFile) {
+        img.src = imageData;
+        div.appendChild(img);
+      } else if (fileName) {
         const badge = document.createElement("div");
         badge.className = "file-badge";
-        badge.textContent = "📎 " + selectedFile.name;
-        userDiv.appendChild(badge);
+        badge.textContent = "📎 " + fileName;
+        div.appendChild(badge);
       }
+
       if (text) {
-        const textNode = document.createElement("div");
-        textNode.textContent = text;
-        userDiv.appendChild(textNode);
+        const span = document.createElement("span");
+        span.textContent = text;
+        div.appendChild(span);
       }
-      chat.appendChild(userDiv);
 
-      const imgToSend = selectedImageData;
-      const mimeToSend = selectedMimeType;
-      input.value = "";
-      clearFile();
+      chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
-
-      const aiDiv = document.createElement("div");
-      aiDiv.className = "msg ai";
-      aiDiv.textContent = "Thinking...";
-      chat.appendChild(aiDiv);
-      chat.scrollTop = chat.scrollHeight;
-
-      const reply = await askGemini(text || "Describe this image.", imgToSend, mimeToSend);
-      aiDiv.textContent = reply;
-      chat.scrollTop = chat.scrollHeight;
+      return div;
     }
 
-    document.getElementById("sendBtn").onclick = sendMessage;
-    document.getElementById("input").onkeydown = (e) => {
-      if (e.key === "Enter") sendMessage();
-    };
-  </script>
-</body>
-</html>
+    async function handleSend() {
