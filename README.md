@@ -1,22 +1,21 @@
 # 🐐 GOAT AI
 
-A clean, fast, conversational AI web assistant powered by Google Gemini.
+A clean, fast, conversational AI assistant powered by Google Gemini—ready to use immediately with no API key setup required.
 
-**Live Website:** [https://web.app](https://web.app)
+- **Live Web App:** https://web.app
+- **Android APK Download:** https://github.com
 
 ## Features
-- **Natural Conversations:** Friendly, human-like chat responses powered by Gemini.
+- **Instant Access:** Powered by a secure backend proxy so anyone can open and chat right away without entering an API key.
+- **Natural Conversations:** Friendly, human-like replies powered by Gemini (`gemini-3.5-flash-lite`).
 - **Image & File Attachments:** Upload images and files directly using the `+` button in the prompt bar.
-- **Clean Interface:** Collapsible sidebar with multi-chat support and a distraction-free layout.
-- **Bring Your Own Key:** Securely stores your Google AI Studio API key locally in your browser (`localStorage`).
+- **Cross-Platform:** Works in any web browser and as a downloadable Android `.apk` built automatically via GitHub Actions.
 
 ## How to Use
-1. Open [https://web.app](https://web.app).
-2. Click **⚙️ Gemini API Key** in the bottom-left sidebar.
-3. Paste your free API key from [Google AI Studio](https://google.com) and click **OK**.
-4. Type a prompt or attach an image and hit send.
+- **On Web (Phone or Computer):** Open `https://web.app` and start chatting.
+- **On Android (APK):** Go to the [Releases](https://github.com) page, download the latest `app-debug.apk`, and tap **Install**.
 
 ## Built With
 - HTML, CSS, and Vanilla JavaScript
-- Google Gemini API (`gemini-3.5-flash-lite`)
-- Hosted on Firebase Hosting
+- Google Gemini API (`gemini-3.5-flash-lite`) via Cloudflare Workers
+- Firebase Hosting & Capacitor (GitHub Actions Android Build)
